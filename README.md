@@ -58,6 +58,7 @@ Zero dependencies; requires Python 3.10 or newer.
 | `--stop` | halt after the first failing check |
 | `--from-stdin` | take input on standard input |
 | `--first N` | check only the first N amounts |
+| `-` | take input on standard input |
 
 ## Not supported
 
