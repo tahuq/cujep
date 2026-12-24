@@ -1,79 +1,65 @@
 # cujep
 
-Use cujep when you want price range on monetary amounts to fail loudly in CI instead of quietly in production.
+Use cujep when you want ulid sort on UUIDs and IDs to fail loudly in CI instead of quietly in production.
 
-Price range checks for monetary amounts (python, single file, no dependencies)
-
+Ulid sort checks for UUIDs and IDs (typescript, single file, no dependencies)
 
 ## Documentation
 
-- [Usage guide](./USAGE.md): commands, flags and exit codes
-- [Design notes](./DESIGN.md): scope and the decisions behind the output format
-- [FAQ](./FAQ.md): common questions about price range
-- [Changelog](./CHANGELOG.md): what changed in each release
-- [Examples](./EXAMPLES.md): sample inputs and the reports they produce
-- [Releases](https://github.com/tahuq/cujep/releases) and [wiki](https://github.com/tahuq/cujep/wiki)
+- [Usage](./USAGE.md)
+- [Design](./DESIGN.md)
 
 ## Quick start
 
 ```sh
-python -m cujep sample.money
+npx cujep sample.uuid
 ```
 
 From code:
 
-```python
-from main import run
+```ts
+import { run } from "./index";
 
-code = run(["--json", "sample.money"])
-raise SystemExit(code)
+process.exitCode = run(["--apply", "sample.uuid"]);
 ```
 
 Returns 0 if nothing was found, 1 if any check failed, 2 if the input could not be read.
 
 ## The problem
 
-What goes wrong in practice: currencies have different minor units: JPY has none, KWD has three; and separately, a symbol like $ is shared by many currencies.
+What goes wrong in practice: the nil UUID (all zeros) often slips through validation; and separately, UUID version 7 is time-ordered, version 4 is random.
 
 ## Setup
 
 ```sh
-pip install git+https://github.com/tahuq/cujep
+npm install github:tahuq/cujep
 ```
 
-Zero dependencies; requires Python 3.10 or newer.
+Zero dependencies; requires Node 20 or newer.
 
 ## Checks
 
-- Rounding rules (half-even vs half-up) change totals.
-- ISO 4217 codes change when currencies are redenominated.
-- Splitting an amount three ways must place the leftover cent somewhere.
+- Some systems store UUIDs with braces or without hyphens.
+- Uppercase and lowercase hex forms denote the same UUID.
+- Byte order of UUIDs differs in some Microsoft formats.
 
 ## Command-line options
 
 | Option | Effect |
 |---|---|
+| `--apply` | write fixes to a new file |
 | `--no-output` | only the exit status matters |
-| `--json` | emit a JSON array of findings |
 | `--stop` | halt after the first failing check |
-| `--from-stdin` | take input on standard input |
-| `--first N` | check only the first N amounts |
-| `-` | take input on standard input |
+| `--first N` | check only the first N identifiers |
 
 ## Not supported
 
-Pathological inputs may be slow; correctness wins.
+No automatic repair of broken identifiers; they are listed instead.
 
 ## Common questions
 
-**CI friendly?**
-Yes; exit status plus optional JSON.
-
 **Same input, same output?**
 Yes, byte for byte.
-
-**Large inputs?**
-It reads amounts incrementally, so memory use stays low.
 
 **Why not a full framework?**
 This is meant to be dropped into a script without adding a dependency tree.
@@ -81,20 +67,24 @@ This is meant to be dropped into a script without adding a dependency tree.
 
 ## Reporting issues
 
-Please paste the exact input; most bugs are edge cases.
+Open an issue with the smallest identifier that shows the problem.
 
 ## Reference
 
-Currencies have different minor units: JPY has none, KWD has three. A symbol like $ is shared by many currencies. Rounding rules (half-even vs half-up) change totals. ISO 4217 codes change when currencies are redenominated. Splitting an amount three ways must place the leftover cent somewhere. Floating-point arithmetic cannot represent most decimal cents exactly.
+The nil UUID (all zeros) often slips through validation. UUID version 7 is time-ordered, version 4 is random. Some systems store UUIDs with braces or without hyphens. Uppercase and lowercase hex forms denote the same UUID. Byte order of UUIDs differs in some Microsoft formats. ULIDs use Crockford base32 and sort lexically by time.
 
 ## Example run
 
 ```
-[WARN] cujep amount=1 currencies have different minor units: JPY has none, KWD has
-[WARN] cujep amount=2 a symbol like $ is shared by many currencies
-[OK] cujep amount=3 rounding rules (half-even vs half-up) change totals
-[OK] cujep amount=4 ISO 4217 codes change when currencies are redenominated
-[FIXABLE] cujep amount=5 splitting an amount three ways must place the leftover cent 
+[FIXABLE] cujep identifier=1 the nil UUID (all zeros) often slips through validation
+[WARN] cujep identifier=2 UUID version 7 is time-ordered, version 4 is random
+[OK] cujep identifier=3 some systems store UUIDs with braces or without hyphens
+[FIXABLE] cujep identifier=4 uppercase and lowercase hex forms denote the same UUID
+[OK] cujep identifier=5 byte order of UUIDs differs in some Microsoft formats
+[OK] cujep identifier=6 ULIDs use Crockford base32 and sort lexically by time
+[OK] cujep identifier=7 the nil UUID (all zeros) often slips through validation
+[OK] cujep identifier=8 UUID version 7 is time-ordered, version 4 is random
+[FIXABLE] cujep identifier=9 some systems store UUIDs with braces or without hyphens
 ```
 
 ## How it is tested
@@ -103,8 +93,8 @@ Tests run every check against small inputs and compare the result with a golden 
 
 ## Principles
 
-Results on stdout, errors on stderr. Unclear input is flagged rather than interpreted. Fails closed; options open it up.
+Results on stdout, errors on stderr. Unclear input is flagged rather than interpreted. Stable ordering of results.
 
 ## Releases
 
-- 0.1.0 published as a GitHub release.
+- No release yet.
